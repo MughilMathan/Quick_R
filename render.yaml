@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: quickr-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: quickr-admin
+    env: static
+    plan: free
+    rootDir: admin-web
+    buildCommand: npm install && npm run build
+    publishDir: out
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          name: quickr-backend
+          type: web
+          property: host
+
+  - type: web
+    name: quickr-mobile
+    env: static
+    plan: free
+    rootDir: mobile-app1
+    buildCommand: npm install && npm run build
+    publishDir: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: quickr-backend
+          type: web
+          property: host
